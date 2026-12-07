@@ -1,0 +1,51 @@
+name: Refresh public profile
+
+on:
+  pull_request:
+    paths:
+      - README.md
+      - scripts/refresh_profile.py
+      - tests/test_refresh_profile.py
+      - .github/workflows/refresh-profile.yml
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Test refresh logic
+        run: python3 -m unittest discover -s tests -v
+  refresh:
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: refresh-public-profile
+      cancel-in-progress: false
+    timeout-minutes: 10
+    steps:
+      - name: Check out profile
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Refresh public metadata
+        run: python3 scripts/refresh_profile.py
+      - name: Commit changed README
+        run: |
+          if git diff --quiet -- README.md; then
+            echo 'Profile data is unchanged.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- README.md
+          git commit -m 'chore: refresh public project metadata'
+          git push

@@ -46,7 +46,7 @@ Selected public repositories from my work and the AChWorks ecosystem.
 
 <!-- PROJECTS:END -->
 
-<sub>Release and star counts are a snapshot from GitHub’s public API. A full release does not imply production readiness.</sub>
+<sub>Release and star counts are refreshed daily from GitHub’s public API. A full release does not imply production readiness.</sub>
 
 [Explore more AChWorks projects](https://github.com/orgs/AChWorks/repositories) · [NODRIX](https://github.com/AChWorks/nodrix) · [AChrix](https://github.com/AChWorks/achrix) · [RegionHop](https://github.com/ach1992/regionhop)
 
